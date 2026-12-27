@@ -1,638 +1,498 @@
 import streamlit as st
 import pandas as pd
-import plotly.express as px
+from datetime import date
+import uuid
 
-# =====================================
-# PAGE SETTINGS
-# =====================================
+# ==========================================
+# PAGE CONFIGURATION
+# ==========================================
 
 st.set_page_config(
-    page_title="Smart Money",
-    page_icon="💰",
+    page_title="Study Planner",
+    page_icon="📘",
     layout="wide"
 )
 
-# =====================================
-# DESIGN AND COLORS
-# =====================================
+# ==========================================
+# CUSTOM DESIGN
+# ==========================================
 
 st.markdown("""
 <style>
 
-/* Main Background */
-
+/* Main background */
 .stApp {
-    background-color: #350819;
+    background-color: #102747;
+    color: white;
 }
 
-/* Main Text */
+[data-testid="stHeader"] {
+    background-color: #102747;
+}
 
-.stApp h1,
-.stApp h2,
-.stApp h3,
-.stApp p,
-.stApp label {
+/* Text colors */
+h1, h2, h3, h4, p, label {
     color: white !important;
 }
 
-/* Input Fields */
-
-.stNumberInput input {
-    background-color: white !important;
-    color: #350819 !important;
-    border-radius: 10px;
-    border: 2px solid #D9A1B4;
+/* Welcome page */
+.welcome-title {
+    color: white;
+    text-align: center;
+    font-size: 46px;
+    font-weight: 800;
+    margin-top: 100px;
 }
 
-/* Input Labels */
+.welcome-subtitle {
+    color: white;
+    text-align: center;
+    font-size: 23px;
+    margin: 25px 0 40px 0;
+}
 
-.stNumberInput label {
-    color: white !important;
-    font-weight: bold;
+.welcome-wave {
+    text-align: center;
+    font-size: 40px;
 }
 
 /* Buttons */
-
-.stButton > button {
-    background-color: #873653;
+.stButton > button,
+.stFormSubmitButton > button {
+    background-color: #102747 !important;
     color: white !important;
-    border: 2px solid #E6BDCC;
-    border-radius: 12px;
-    padding: 12px;
-    font-weight: bold;
-    width: 100%;
+    border: 1px solid #20BFC1 !important;
+    border-radius: 9px !important;
+    font-weight: 700 !important;
+    min-height: 42px;
 }
 
-.stButton > button:hover {
-    background-color: #A64D70;
+.stButton > button:hover,
+.stFormSubmitButton > button:hover {
+    background-color: #20BFC1 !important;
     color: white !important;
 }
 
-/* Financial Result Cards */
+/* Input text */
+.stTextInput input,
+.stTextArea textarea {
+    color: #102747 !important;
+    -webkit-text-fill-color: #102747 !important;
+    caret-color: #102747 !important;
+}
 
-[data-testid="stMetric"] {
-    background-color: #65213B !important;
+.stTextInput input::placeholder {
+    color: #8093A8 !important;
+    opacity: 1 !important;
+}
+
+/* Input fields */
+[data-testid="stTextInput"] input {
+    background-color: white !important;
+}
+
+[data-testid="stDateInput"] input {
+    background-color: white !important;
+    color: #102747 !important;
+    -webkit-text-fill-color: #102747 !important;
+}
+
+/* Form */
+[data-testid="stForm"] {
+    background-color: #1C3A60;
     padding: 20px;
     border-radius: 12px;
-    border: 1px solid #D9A1B4;
+    border: 1px solid #315477;
 }
 
-[data-testid="stMetricLabel"],
-[data-testid="stMetricValue"],
-[data-testid="stMetricDelta"] {
+/* Metric cards */
+[data-testid="stMetric"] {
+    background-color: #1C3A60;
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid #315477;
+}
+
+[data-testid="stMetricLabel"] {
     color: white !important;
 }
 
-/* FIX THE TWO WHITE RECTANGLES */
-
-/* Success, Info and Warning Boxes */
-
-div[data-testid="stAlert"] {
-    background-color: #65213B !important;
-    background: #65213B !important;
-    border: 1px solid #D9A1B4 !important;
-    border-radius: 12px !important;
-}
-
-/* Alert Inner Background */
-
-div[data-testid="stAlert"] > div {
-    background-color: #65213B !important;
-    background: #65213B !important;
-}
-
-/* Alert Text */
-
-div[data-testid="stAlert"] p,
-div[data-testid="stAlert"] span,
-div[data-testid="stAlert"] [data-testid="stMarkdownContainer"],
-div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] p {
+[data-testid="stMetricValue"] {
     color: white !important;
 }
 
-/* Alert Icons */
-
-div[data-testid="stAlert"] svg {
-    color: white !important;
+/* Select boxes */
+[data-baseweb="select"] {
+    background-color: white !important;
 }
 
-/* Sidebar */
-
-[data-testid="stSidebar"] {
-    background-color: #280514;
+[data-baseweb="select"] * {
+    color: #102747 !important;
 }
 
-/* Divider */
-
-hr {
-    border-color: #B87590;
-}
-
-/* Progress Bar */
-
-.stProgress > div > div > div {
-    background-color: #E5A0B9;
-}
-
-/* Dataframe */
-
+/* Table */
 [data-testid="stDataFrame"] {
-    border: 1px solid #D9A1B4;
+    border: 1px solid #315477;
     border-radius: 10px;
+}
+
+/* Dividers */
+hr {
+    border-color: #315477;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
 
-# =====================================
-# FUNCTIONS
-# =====================================
-
-def calculate_total(expenses):
-
-    total = 0
-
-    for expense in expenses:
-        total += expense
-
-    return total
-
-
-def calculate_remaining(salary, expenses):
-
-    remaining = salary - expenses
-
-    return remaining
-
-
-# =====================================
+# ==========================================
 # SESSION STATE
-# =====================================
+# ==========================================
 
-if "started" not in st.session_state:
+if "tasks" not in st.session_state:
+    st.session_state.tasks = []
 
-    st.session_state.started = False
+if "page" not in st.session_state:
+    st.session_state.page = "welcome"
 
 
-# =====================================
+# ==========================================
+# PRIORITY CLASSIFICATION
+# ==========================================
+
+def get_priority(important, urgent):
+
+    if important == "Yes" and urgent == "Yes":
+        return "High"
+
+    elif important == "Yes" and urgent == "No":
+        return "High"
+
+    elif important == "No" and urgent == "Yes":
+        return "High"
+
+    else:
+        return "Low"
+
+
+# ==========================================
 # WELCOME PAGE
-# =====================================
+# ==========================================
 
-if not st.session_state.started:
+if st.session_state.page == "welcome":
 
-    st.write("")
-    st.write("")
-    st.write("")
+    st.markdown(
+        '<div class="welcome-wave">👋</div>',
+        unsafe_allow_html=True
+    )
 
-    st.markdown("""
-    <h1 style="
-        text-align:center;
-        color:white;
-        font-size:40px;
-    ">
-        Welcome to Smart Money
-    </h1>
+    st.markdown(
+        '<div class="welcome-title">'
+        'Welcome to Study Planner'
+        '</div>',
+        unsafe_allow_html=True
+    )
 
-    <p style="
-        text-align:center;
-        color:#E6BDCC;
-        font-size:22px;
-    ">
-        Your Financial Assistant
-    </p>
+    st.markdown(
+        '<div class="welcome-subtitle">'
+        'Make every study session count'
+        '</div>',
+        unsafe_allow_html=True
+    )
 
-    <div style="
-        text-align:center;
-        font-size:75px;
-        padding:20px;
-    ">
-        💰
-    </div>
+    left, center, right = st.columns([1, 2, 1])
 
-    <p style="
-        text-align:center;
-        color:white;
-        font-size:16px;
-    ">
-        Manage your money, track your expenses,
-        and achieve your savings goals.
-    </p>
-    """, unsafe_allow_html=True)
-
-    st.write("")
-    st.write("")
-
-    col1, col2, col3 = st.columns([1, 2, 1])
-
-    with col2:
+    with center:
 
         if st.button(
-            "💰 GET STARTED",
+            "Start Planning",
             use_container_width=True
         ):
-
-            st.session_state.started = True
-
+            st.session_state.page = "dashboard"
             st.rerun()
 
 
-# =====================================
-# MAIN APPLICATION
-# =====================================
+# ==========================================
+# DASHBOARD
+# ==========================================
 
 else:
 
-    st.title("Your Monthly Financial Dashboard")
+    tasks = st.session_state.tasks
+
+    total_subjects = len(set(
+        task["subject"].strip().lower()
+        for task in tasks
+    ))
+
+    total_tasks = len(tasks)
+
+    completed_tasks = sum(
+        1 for task in tasks
+        if task["completed"]
+    )
+
+    pending_tasks = total_tasks - completed_tasks
+
+    progress = (
+        completed_tasks / total_tasks
+        if total_tasks > 0 else 0
+    )
+
+    st.title("Study Planner")
+
+    # --------------------------------------
+    # STATISTICS
+    # --------------------------------------
+
+    st.header("Your Academic Overview")
+
+    c1, c2, c3, c4 = st.columns(4)
+
+    c1.metric("Total Subjects", total_subjects)
+    c2.metric("Total Tasks", total_tasks)
+    c3.metric("Pending", pending_tasks)
+    c4.metric("Completed", completed_tasks)
+
+    st.divider()
+
+    # --------------------------------------
+    # PROGRESS
+    # --------------------------------------
+
+    st.subheader("Your Study Progress")
+
+    st.progress(progress)
 
     st.write(
-        "Enter your income and expenses "
-        "to manage your monthly budget."
+        f"{progress * 100:.0f}% of your tasks completed"
     )
 
     st.divider()
 
-    # =================================
-    # MONTHLY INCOME
-    # =================================
+    # --------------------------------------
+    # TWO-COLUMN LAYOUT
+    # --------------------------------------
 
-    st.header("1. Monthly Income")
-
-    salary = st.number_input(
-        "Enter your monthly salary (JD)",
-        min_value=0.0,
-        value=0.0,
-        step=10.0
+    left_col, right_col = st.columns(
+        [1, 1.8],
+        gap="large"
     )
 
-    # =================================
-    # MONTHLY EXPENSES
-    # =================================
+    # ======================================
+    # LEFT: ADD TASK
+    # ======================================
 
-    st.header("2. Monthly Expenses")
+    with left_col:
 
-    col1, col2 = st.columns(2)
+        st.subheader("Add Task")
 
-    with col1:
+        with st.form(
+            "add_task_form",
+            clear_on_submit=True
+        ):
 
-        rent = st.number_input(
-            "Rent (JD)",
-            min_value=0.0,
-            step=5.0
-        )
-
-        bills = st.number_input(
-            "Bills (JD)",
-            min_value=0.0,
-            step=5.0
-        )
-
-        transportation = st.number_input(
-            "Transportation (JD)",
-            min_value=0.0,
-            step=5.0
-        )
-
-        installments = st.number_input(
-            "Installments (JD)",
-            min_value=0.0,
-            step=5.0
-        )
-
-    with col2:
-
-        food = st.number_input(
-            "Food (JD)",
-            min_value=0.0,
-            step=5.0
-        )
-
-        shopping = st.number_input(
-            "Shopping (JD)",
-            min_value=0.0,
-            step=5.0
-        )
-
-        entertainment = st.number_input(
-            "Entertainment (JD)",
-            min_value=0.0,
-            step=5.0
-        )
-
-        other = st.number_input(
-            "Other Expenses (JD)",
-            min_value=0.0,
-            step=5.0
-        )
-
-    # =================================
-    # SAVINGS GOAL
-    # =================================
-
-    st.header("3. Savings Goal")
-
-    savings_goal = st.number_input(
-        "Enter your monthly savings goal (JD)",
-        min_value=0.0,
-        step=10.0
-    )
-
-    # =================================
-    # EXPENSE LIST
-    # =================================
-
-    expenses = [
-        rent,
-        bills,
-        transportation,
-        installments,
-        food,
-        shopping,
-        entertainment,
-        other
-    ]
-
-    expense_names = [
-        "Rent",
-        "Bills",
-        "Transportation",
-        "Installments",
-        "Food",
-        "Shopping",
-        "Entertainment",
-        "Other"
-    ]
-
-    # =================================
-    # CALCULATE BUDGET
-    # =================================
-
-    if st.button("Calculate My Budget"):
-
-        if salary <= 0:
-
-            st.error(
-                "Please enter your monthly salary."
+            subject = st.text_input(
+                "Subject Name",
+                placeholder="e.g. Python"
             )
 
-        else:
-
-            total_expenses = calculate_total(expenses)
-
-            remaining = calculate_remaining(
-                salary,
-                total_expenses
+            task_name = st.text_input(
+                "Task Name",
+                placeholder="e.g. Assignment 1"
             )
 
-            available_after_saving = (
-                remaining - savings_goal
+            due_date = st.date_input(
+                "Due Date",
+                value=date.today()
             )
 
-            st.divider()
-
-            # =================================
-            # FINANCIAL RESULTS
-            # =================================
-
-            st.header("4. Your Financial Results")
-
-            col1, col2, col3 = st.columns(3)
-
-            col1.metric(
-                "Monthly Salary",
-                f"{salary:.2f} JD"
+            important = st.selectbox(
+                "Is this task important?",
+                ["Yes", "No"]
             )
 
-            col2.metric(
-                "Total Expenses",
-                f"{total_expenses:.2f} JD"
+            urgent = st.selectbox(
+                "Is this task urgent?",
+                ["Yes", "No"]
             )
 
-            col3.metric(
-                "Remaining Balance",
-                f"{remaining:.2f} JD"
+            add_button = st.form_submit_button(
+                "Add Task",
+                use_container_width=True
             )
 
-            # =================================
-            # FINANCIAL MESSAGES
-            # =================================
+            if add_button:
 
-            if remaining < 0:
+                if subject.strip() and task_name.strip():
 
-                st.error(
-                    "Warning! Your expenses are higher "
-                    "than your monthly salary."
-                )
+                    new_task = {
+                        "id": str(uuid.uuid4()),
+                        "subject": subject.strip(),
+                        "task": task_name.strip(),
+                        "due_date": due_date,
+                        "priority": get_priority(
+                            important,
+                            urgent
+                        ),
+                        "completed": False
+                    }
 
-            else:
+                    st.session_state.tasks.append(new_task)
 
-                st.success(
-                    f"Your remaining balance is "
-                    f"{remaining:.2f} JD."
-                )
-
-                if available_after_saving >= 0:
-
-                    st.info(
-                        f"After your savings goal, "
-                        f"you will have "
-                        f"{available_after_saving:.2f} JD left."
-                    )
+                    st.success("Task added successfully!")
+                    st.rerun()
 
                 else:
 
                     st.warning(
-                        "Your savings goal is higher "
-                        "than your available balance."
+                        "Please enter the subject and task name."
                     )
 
-            # =================================
-            # SAVINGS GOAL ANALYSIS
-            # =================================
+    # ======================================
+    # RIGHT: TASK TABLE
+    # ======================================
 
-            st.subheader("Savings Goal Analysis")
+    with right_col:
 
-            if savings_goal > 0:
+        st.subheader("Your Tasks")
 
-                savings_progress = min(
-                    max(remaining / savings_goal, 0),
-                    1
+        if tasks:
+
+            priority_order = {
+                "High": 1,
+                "Low": 2
+            }
+
+            # Separate pending and completed tasks
+            pending_list = [
+                task for task in tasks
+                if not task["completed"]
+            ]
+
+            completed_list = [
+                task for task in tasks
+                if task["completed"]
+            ]
+
+            # Sort pending tasks by priority and due date
+            sorted_pending = sorted(
+                pending_list,
+                key=lambda task: (
+                    priority_order[task["priority"]],
+                    task["due_date"]
                 )
+            )
 
-                st.progress(savings_progress)
+            # Completed tasks appear after pending tasks
+            sorted_tasks = sorted_pending + completed_list
 
-                st.write(
-                    f"Your remaining balance covers "
-                    f"{savings_progress * 100:.1f}% "
-                    f"of your savings goal."
-                )
+            # Assign dynamic actions
+            for index, task in enumerate(sorted_pending):
 
-            else:
+                if index == 0:
+                    task["action"] = "Do First"
 
-                st.write(
-                    "Enter a savings goal to see your analysis."
-                )
+                elif index == 1:
+                    task["action"] = "Do Next"
 
-            st.divider()
+                else:
+                    task["action"] = "Do Later"
 
-            # =================================
-            # EXPENSE ANALYSIS
-            # =================================
+            # Completed tasks get a completed label
+            for task in completed_list:
+                task["action"] = "Completed"
 
-            st.header("5. Expense Analysis")
+            # Table headings
+            header = st.columns(
+                [1.1, 1.2, 1.1, 0.9, 0.9, 0.8]
+            )
 
-            df = pd.DataFrame({
-                "Category": expense_names,
-                "Amount": expenses
-            })
+            headings = [
+                "Subject",
+                "Task",
+                "Due Date",
+                "Action",
+                "Complete",
+                "Delete"
+            ]
 
-            df = df[df["Amount"] > 0]
-
-            if not df.empty:
-
-                col1, col2 = st.columns(2)
-
-                # PIE CHART
-
-                with col1:
-
-                    st.subheader("Expenses by Category")
-
-                    colors = [
-                        "#F4A6C1",
-                        "#E7C66B",
-                        "#83C9D4",
-                        "#A9D18E",
-                        "#B9A1E8",
-                        "#F18F6B",
-                        "#7FA8E8",
-                        "#E9E9E9"
-                    ]
-
-                    fig = px.pie(
-                        df,
-                        names="Category",
-                        values="Amount",
-                        hole=0.40,
-                        color_discrete_sequence=colors
-                    )
-
-                    fig.update_traces(
-                        textposition="inside",
-                        textinfo="label+percent",
-                        textfont=dict(
-                            color="white",
-                            size=12
-                        ),
-                        marker=dict(
-                            line=dict(
-                                color="#350819",
-                                width=2
-                            )
-                        )
-                    )
-
-                    fig.update_layout(
-                        paper_bgcolor="#350819",
-                        font=dict(color="white"),
-                        showlegend=True,
-                        legend=dict(
-                            font=dict(color="white")
-                        )
-                    )
-
-                    st.plotly_chart(
-                        fig,
-                        use_container_width=True
-                    )
-
-                # BAR CHART
-
-                with col2:
-
-                    st.subheader("Expense Comparison")
-
-                    fig2 = px.bar(
-                        df,
-                        x="Category",
-                        y="Amount",
-                        color="Category",
-                        color_discrete_sequence=colors,
-                        text="Amount"
-                    )
-
-                    fig2.update_traces(
-                        texttemplate="%{text:.2f}",
-                        textposition="outside",
-                        textfont=dict(
-                            color="white",
-                            size=12
-                        )
-                    )
-
-                    fig2.update_layout(
-                        paper_bgcolor="#350819",
-                        plot_bgcolor="#350819",
-                        font=dict(color="white"),
-                        showlegend=False,
-                        xaxis=dict(
-                            title="Expense Category",
-                            tickfont=dict(color="white"),
-                            title_font=dict(color="white")
-                        ),
-                        yaxis=dict(
-                            title="Amount (JD)",
-                            tickfont=dict(color="white"),
-                            title_font=dict(color="white"),
-                            gridcolor="#78445A"
-                        )
-                    )
-
-                    st.plotly_chart(
-                        fig2,
-                        use_container_width=True
-                    )
-
-                # =================================
-                # EXPENSE TABLE
-                # =================================
-
-                st.subheader("Expense Details")
-
-                st.dataframe(
-                    df,
-                    use_container_width=True,
-                    hide_index=True
-                )
-
-            else:
-
-                st.info(
-                    "Enter your expenses to see your charts."
+            for column, heading in zip(header, headings):
+                column.markdown(
+                    f"**{heading}**"
                 )
 
             st.divider()
 
-            # =================================
-            # FOOTER
-            # =================================
+            # Individual task rows
+            for task in sorted_tasks:
 
-            st.markdown("""
-            <p style="
-                text-align:center;
-                color:#E6BDCC;
-                font-size:16px;
-            ">
-                Manage Your Money, Build Your Future.
-            </p>
-            """, unsafe_allow_html=True)
+                row = st.columns(
+                    [1.1, 1.2, 1.1, 0.9, 0.9, 0.8]
+                )
 
-    # =================================
-    # BACK BUTTON
-    # =================================
+                row[0].write(task["subject"])
 
-    if st.button("Back to Welcome Page"):
+                row[1].write(task["task"])
 
-        st.session_state.started = False
+                row[2].write(
+                    task["due_date"].strftime("%d/%m/%Y")
+                )
 
-        st.rerun()
+                row[3].write(task["action"])
+
+                # Complete action
+                with row[4]:
+
+                    if not task["completed"]:
+
+                        if st.button(
+                            "Complete",
+                            key=f"complete_{task['id']}"
+                        ):
+
+                            task["completed"] = True
+                            st.rerun()
+
+                    else:
+
+                        st.markdown("✅ Done")
+
+                # Delete action
+                with row[5]:
+
+                    if st.button(
+                        "Delete",
+                        key=f"delete_{task['id']}"
+                    ):
+
+                        st.session_state.tasks = [
+                            item for item in st.session_state.tasks
+                            if item["id"] != task["id"]
+                        ]
+
+                        st.rerun()
+
+                st.divider()
+
+        else:
+
+            st.info(
+                "No tasks yet. Add your first task!"
+            )
+
+
+# ==========================================
+# FOOTER
+# ==========================================
+
+st.markdown("""
+<div style="
+    text-align:center;
+    padding:20px;
+    color:#FFFFFF;
+    font-size:13px;
+">
+    Study Planner | Plan Better • Study Smarter
+</div>
+""", unsafe_allow_html=True)
