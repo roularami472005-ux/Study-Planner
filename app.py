@@ -25,7 +25,7 @@ st.markdown("""
     background-color: #350819;
 }
 
-/* All Main Text */
+/* Main Text */
 
 .stApp h1,
 .stApp h2,
@@ -83,16 +83,36 @@ st.markdown("""
     color: white !important;
 }
 
-/* Success and Info Boxes */
+/* FIX THE TWO WHITE RECTANGLES */
 
-[data-testid="stAlert"] {
+/* Success, Info and Warning Boxes */
+
+div[data-testid="stAlert"] {
     background-color: #65213B !important;
+    background: #65213B !important;
     border: 1px solid #D9A1B4 !important;
-    border-radius: 12px;
+    border-radius: 12px !important;
 }
 
-[data-testid="stAlert"] p,
-[data-testid="stAlert"] span {
+/* Alert Inner Background */
+
+div[data-testid="stAlert"] > div {
+    background-color: #65213B !important;
+    background: #65213B !important;
+}
+
+/* Alert Text */
+
+div[data-testid="stAlert"] p,
+div[data-testid="stAlert"] span,
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"],
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] p {
+    color: white !important;
+}
+
+/* Alert Icons */
+
+div[data-testid="stAlert"] svg {
     color: white !important;
 }
 
@@ -119,12 +139,6 @@ hr {
 [data-testid="stDataFrame"] {
     border: 1px solid #D9A1B4;
     border-radius: 10px;
-}
-
-/* Number Input Buttons */
-
-.stNumberInput button {
-    color: white !important;
 }
 
 </style>
@@ -478,9 +492,7 @@ else:
 
                 col1, col2 = st.columns(2)
 
-                # =================================
                 # PIE CHART
-                # =================================
 
                 with col1:
 
@@ -517,31 +529,15 @@ else:
                                 color="#350819",
                                 width=2
                             )
-                        ),
-                        hovertemplate=(
-                            "<b>%{label}</b><br>"
-                            "Amount: %{value:.2f} JD<br>"
-                            "Percentage: %{percent}"
-                            "<extra></extra>"
                         )
                     )
 
                     fig.update_layout(
                         paper_bgcolor="#350819",
-                        plot_bgcolor="#350819",
-                        font=dict(
-                            color="white",
-                            size=12
-                        ),
+                        font=dict(color="white"),
                         showlegend=True,
                         legend=dict(
                             font=dict(color="white")
-                        ),
-                        margin=dict(
-                            l=10,
-                            r=10,
-                            t=30,
-                            b=10
                         )
                     )
 
@@ -550,9 +546,7 @@ else:
                         use_container_width=True
                     )
 
-                # =================================
                 # BAR CHART
-                # =================================
 
                 with col2:
 
@@ -573,39 +567,24 @@ else:
                         textfont=dict(
                             color="white",
                             size=12
-                        ),
-                        marker_line_color="#FFFFFF",
-                        marker_line_width=1
+                        )
                     )
 
                     fig2.update_layout(
                         paper_bgcolor="#350819",
                         plot_bgcolor="#350819",
-                        font=dict(
-                            color="white",
-                            size=12
-                        ),
+                        font=dict(color="white"),
                         showlegend=False,
                         xaxis=dict(
                             title="Expense Category",
-                            tickfont=dict(
-                                color="white",
-                                size=10
-                            ),
-                            title_font=dict(color="white"),
-                            gridcolor="#78445A"
+                            tickfont=dict(color="white"),
+                            title_font=dict(color="white")
                         ),
                         yaxis=dict(
                             title="Amount (JD)",
                             tickfont=dict(color="white"),
                             title_font=dict(color="white"),
                             gridcolor="#78445A"
-                        ),
-                        margin=dict(
-                            l=10,
-                            r=10,
-                            t=30,
-                            b=50
                         )
                     )
 
