@@ -2,9 +2,9 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-# -----------------------------
-# Page Settings
-# -----------------------------
+# =================================
+# PAGE SETTINGS
+# =================================
 
 st.set_page_config(
     page_title="Smart Money",
@@ -12,48 +12,99 @@ st.set_page_config(
     layout="wide"
 )
 
-# -----------------------------
-# Design and Colors
-# -----------------------------
+# =================================
+# DESIGN AND COLORS
+# =================================
 
 st.markdown("""
 <style>
+
+/* Main Background */
+
 .stApp {
-    background-color: #F4F8F7;
+    background-color: #596B35;
 }
 
-h1, h2, h3 {
-    color: #153B40;
+/* Main Text */
+
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp p,
+.stApp label,
+.stApp span {
+    color: white;
 }
+
+/* Input Fields */
+
+.stNumberInput input {
+    background-color: white !important;
+    color: #344126 !important;
+    border-radius: 10px;
+    border: 2px solid #DCE5CF;
+}
+
+/* Input Labels */
+
+.stNumberInput label {
+    color: white !important;
+    font-weight: bold;
+}
+
+/* Buttons */
 
 .stButton > button {
-    background-color: #239B83;
-    color: white;
-    border-radius: 10px;
-    border: none;
-    padding: 10px 25px;
+    background-color: #75864D;
+    color: white !important;
+    border: 2px solid white;
+    border-radius: 12px;
+    padding: 12px;
+    font-weight: bold;
+    width: 100%;
 }
 
 .stButton > button:hover {
-    background-color: #176D60;
-    color: white;
+    background-color: #344126;
+    border-color: white;
 }
 
+/* Metrics */
+
 [data-testid="stMetric"] {
-    background-color: white;
+    background-color: #75864D;
     padding: 18px;
     border-radius: 12px;
-    border: 1px solid #E1EBE7;
+    border: 1px solid white;
 }
+
+[data-testid="stMetricLabel"],
+[data-testid="stMetricValue"] {
+    color: white !important;
+}
+
+/* Dividers */
+
+hr {
+    border-color: #DCE5CF;
+}
+
+/* Sidebar */
+
+[data-testid="stSidebar"] {
+    background-color: #344126;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
 
-# -----------------------------
-# Functions
-# -----------------------------
+# =================================
+# FUNCTIONS
+# =================================
 
 def calculate_total(expenses):
+
     total = 0
 
     for expense in expenses:
@@ -63,69 +114,89 @@ def calculate_total(expenses):
 
 
 def calculate_remaining(salary, expenses):
+
     remaining = salary - expenses
+
     return remaining
 
 
-# -----------------------------
-# Welcome Page
-# -----------------------------
+# =================================
+# SESSION STATE
+# =================================
 
 if "started" not in st.session_state:
+
     st.session_state.started = False
+
+
+# =================================
+# WELCOME PAGE
+# =================================
 
 if not st.session_state.started:
 
     st.markdown(
-        "<h1 style='text-align:center; color:#176D60;'>"
-        "💰 Welcome to Smart Money</h1>",
+        """
+        <br><br>
+        <h1 style="text-align:center;
+        color:white; font-size:45px;">
+        💰 Smart Money
+        </h1>
+
+        <h2 style="text-align:center;
+        color:white;">
+        Welcome to Smart Money
+        </h2>
+
+        <p style="text-align:center;
+        color:white; font-size:20px;">
+        Your Personal Financial Assistant
+        </p>
+
+        <br>
+
+        <p style="text-align:center;
+        color:white; font-size:17px;">
+        Manage your money, track your expenses,
+        and achieve your savings goals.
+        </p>
+
+        <br><br>
+        """,
         unsafe_allow_html=True
     )
-
-    st.markdown(
-        "<h3 style='text-align:center;'>"
-        "Your Personal Financial Assistant</h3>",
-        unsafe_allow_html=True
-    )
-
-    st.write("")
-    st.write("")
-
-    st.markdown(
-        "<p style='text-align:center; font-size:18px;'>"
-        "Manage your money, track your expenses, "
-        "and achieve your savings goals.</p>",
-        unsafe_allow_html=True
-    )
-
-    st.write("")
-    st.write("")
 
     col1, col2, col3 = st.columns([1, 2, 1])
 
     with col2:
-        if st.button("🚀 Start Now", use_container_width=True):
+
+        if st.button("🚀 START NOW"):
+
             st.session_state.started = True
+
             st.rerun()
 
 
-# -----------------------------
-# Main Application
-# -----------------------------
+# =================================
+# MAIN APPLICATION
+# =================================
 
 else:
 
     st.title("💰 Smart Money")
+
     st.subheader("Your Monthly Financial Dashboard")
 
     st.write(
-        "Enter your monthly income and expenses "
-        "to manage your budget."
+        "Enter your income and expenses "
+        "to manage your monthly budget."
     )
 
     st.divider()
 
-    # User Inputs
+    # =================================
+    # MONTHLY INCOME
+    # =================================
 
     st.header("1. Monthly Income")
 
@@ -136,6 +207,10 @@ else:
         step=10.0
     )
 
+    # =================================
+    # MONTHLY EXPENSES
+    # =================================
+
     st.header("2. Monthly Expenses")
 
     col1, col2 = st.columns(2)
@@ -143,50 +218,72 @@ else:
     with col1:
 
         rent = st.number_input(
-            "Rent (JD)", min_value=0.0, step=5.0
+            "Rent (JD)",
+            min_value=0.0,
+            step=5.0
         )
 
         bills = st.number_input(
-            "Bills (JD)", min_value=0.0, step=5.0
+            "Bills (JD)",
+            min_value=0.0,
+            step=5.0
         )
 
         transportation = st.number_input(
-            "Transportation (JD)", min_value=0.0, step=5.0
+            "Transportation (JD)",
+            min_value=0.0,
+            step=5.0
         )
 
         installments = st.number_input(
-            "Installments (JD)", min_value=0.0, step=5.0
+            "Installments (JD)",
+            min_value=0.0,
+            step=5.0
         )
 
     with col2:
 
         food = st.number_input(
-            "Food (JD)", min_value=0.0, step=5.0
+            "Food (JD)",
+            min_value=0.0,
+            step=5.0
         )
 
         shopping = st.number_input(
-            "Shopping (JD)", min_value=0.0, step=5.0
+            "Shopping (JD)",
+            min_value=0.0,
+            step=5.0
         )
 
         entertainment = st.number_input(
-            "Entertainment (JD)", min_value=0.0, step=5.0
+            "Entertainment (JD)",
+            min_value=0.0,
+            step=5.0
         )
 
         other = st.number_input(
-            "Other Expenses (JD)", min_value=0.0, step=5.0
+            "Other Expenses (JD)",
+            min_value=0.0,
+            step=5.0
         )
+
+    # =================================
+    # SAVINGS GOAL
+    # =================================
 
     st.header("3. Savings Goal")
 
     savings_goal = st.number_input(
-        "How much do you want to save monthly? (JD)",
+        "Enter your monthly savings goal (JD)",
         min_value=0.0,
         step=10.0
     )
 
     st.write("")
 
-    # Expense List
+    # =================================
+    # EXPENSE LIST
+    # =================================
 
     expenses = [
         rent,
@@ -210,24 +307,36 @@ else:
         "Other"
     ]
 
-    # Calculate Button
+    # =================================
+    # CALCULATE BUDGET
+    # =================================
 
-    if st.button("Calculate My Budget", use_container_width=True):
+    if st.button("Calculate My Budget 💰"):
 
         if salary <= 0:
-            st.error("Please enter your monthly salary.")
+
+            st.error(
+                "Please enter your monthly salary."
+            )
 
         else:
 
             total_expenses = calculate_total(expenses)
 
             remaining = calculate_remaining(
-                salary, total_expenses
+                salary,
+                total_expenses
             )
 
-            available_after_saving = remaining - savings_goal
+            available_after_saving = (
+                remaining - savings_goal
+            )
 
             st.divider()
+
+            # =================================
+            # FINANCIAL RESULTS
+            # =================================
 
             st.header("4. Your Financial Results")
 
@@ -248,57 +357,73 @@ else:
                 f"{remaining:.2f} JD"
             )
 
-            # Financial Messages
+            # =================================
+            # FINANCIAL ANALYSIS
+            # =================================
 
             if remaining < 0:
 
                 st.error(
-                    "Warning! Your expenses are higher than your salary."
+                    "Warning! Your expenses are higher "
+                    "than your monthly salary."
                 )
 
             else:
 
                 st.success(
-                    f"You have {remaining:.2f} JD remaining."
+                    f"Your remaining balance is "
+                    f"{remaining:.2f} JD."
                 )
 
                 if available_after_saving >= 0:
 
                     st.info(
-                        f"After saving your target, "
-                        f"you will have {available_after_saving:.2f} JD left."
+                        f"After your savings goal, "
+                        f"you will have "
+                        f"{available_after_saving:.2f} JD left."
                     )
 
                 else:
 
                     st.warning(
-                        "Your savings goal is higher than "
-                        "the amount available after expenses."
+                        "Your savings goal is higher "
+                        "than your available balance."
                     )
 
-            # Savings Progress
+            # =================================
+            # SAVINGS PROGRESS
+            # =================================
+
+            st.subheader("Savings Goal")
 
             if savings_goal > 0:
 
                 savings_progress = min(
-                    max(remaining / savings_goal, 0) * 100,
-                    100
+                    max(remaining / savings_goal, 0),
+                    1
                 )
 
-                st.subheader("Savings Goal Progress")
-
-                st.progress(int(savings_progress))
+                st.progress(savings_progress)
 
                 st.write(
-                    f"Available balance compared with your "
-                    f"savings goal: {savings_progress:.1f}%"
+                    f"Your available balance covers "
+                    f"{savings_progress * 100:.1f}% "
+                    f"of your savings goal."
+                )
+
+            else:
+
+                st.write(
+                    "Enter a savings goal to track your progress."
                 )
 
             st.divider()
 
-            # Charts
+            # =================================
+            # EXPENSE CHARTS
+            # =================================
 
-            st.header("5. Expense Analysis")
+            st.header("5. Expense Analysis 📊")
 
             df = pd.DataFrame({
                 "Category": expense_names,
@@ -311,6 +436,8 @@ else:
 
                 col1, col2 = st.columns(2)
 
+                # PIE CHART
+
                 with col1:
 
                     st.subheader("Expenses by Category")
@@ -321,21 +448,28 @@ else:
                         values="Amount",
                         hole=0.45,
                         color_discrete_sequence=[
-                            "#239B83",
-                            "#5595D6",
-                            "#E5AD55",
-                            "#A58BC4",
-                            "#E58B83",
-                            "#6FA9A0",
-                            "#8C9BA5",
-                            "#B6C58A"
+                            "#344126",
+                            "#75864D",
+                            "#A9BA7C",
+                            "#D9E2C5",
+                            "#879B5C",
+                            "#B7C69A",
+                            "#6C8250",
+                            "#E3EAD7"
                         ]
+                    )
+
+                    fig.update_layout(
+                        paper_bgcolor="#596B35",
+                        font_color="white"
                     )
 
                     st.plotly_chart(
                         fig,
                         use_container_width=True
                     )
+
+                # BAR CHART
 
                 with col2:
 
@@ -347,18 +481,21 @@ else:
                         y="Amount",
                         color="Category",
                         color_discrete_sequence=[
-                            "#239B83",
-                            "#5595D6",
-                            "#E5AD55",
-                            "#A58BC4",
-                            "#E58B83",
-                            "#6FA9A0",
-                            "#8C9BA5",
-                            "#B6C58A"
+                            "#344126",
+                            "#75864D",
+                            "#A9BA7C",
+                            "#D9E2C5",
+                            "#879B5C",
+                            "#B7C69A",
+                            "#6C8250",
+                            "#E3EAD7"
                         ]
                     )
 
                     fig2.update_layout(
+                        paper_bgcolor="#596B35",
+                        plot_bgcolor="#596B35",
+                        font_color="white",
                         showlegend=False
                     )
 
@@ -366,6 +503,10 @@ else:
                         fig2,
                         use_container_width=True
                     )
+
+                # =================================
+                # EXPENSE TABLE
+                # =================================
 
                 st.subheader("Expense Details")
 
@@ -377,14 +518,31 @@ else:
 
             else:
 
-                st.info("Enter your expenses to see your charts.")
+                st.info(
+                    "Enter your expenses to see your charts."
+                )
 
             st.divider()
 
-            st.caption(
-                "Smart Money | Manage Your Money, Build Your Future 💚"
+            st.markdown(
+                """
+                <h3 style="text-align:center;">
+                💚 Smart Money
+                </h3>
+
+                <p style="text-align:center;">
+                Manage Your Money, Build Your Future.
+                </p>
+                """,
+                unsafe_allow_html=True
             )
 
+    # =================================
+    # BACK BUTTON
+    # =================================
+
     if st.button("← Back to Welcome Page"):
+
         st.session_state.started = False
+
         st.rerun()
