@@ -93,8 +93,18 @@ st.markdown("""
         border: 1px solid #315477;
     }
 
-    input, textarea {
-        color: #FFFFFF !important;
+    /* NAVY TEXT INSIDE INPUT FIELDS */
+    .stTextInput input,
+    .stTextArea textarea {
+        color: #102747 !important;
+        -webkit-text-fill-color: #102747 !important;
+        caret-color: #102747 !important;
+    }
+
+    .stTextInput input::placeholder,
+    .stTextArea textarea::placeholder {
+        color: #8093A8 !important;
+        opacity: 1 !important;
     }
 
     [data-baseweb="select"] {
@@ -123,7 +133,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-
 # -----------------------------------
 # SESSION DATA
 # -----------------------------------
@@ -133,7 +142,6 @@ if "tasks" not in st.session_state:
 
 if "page" not in st.session_state:
     st.session_state.page = "welcome"
-
 
 # -----------------------------------
 # PRIORITY CLASSIFICATION
@@ -152,7 +160,6 @@ def get_priority(important, urgent):
 
     else:
         return "Low Priority"
-
 
 # -----------------------------------
 # WELCOME PAGE
@@ -183,7 +190,6 @@ if st.session_state.page == "welcome":
         if st.button("Start Planning", use_container_width=True):
             st.session_state.page = "dashboard"
             st.rerun()
-
 
 # -----------------------------------
 # MAIN DASHBOARD
@@ -390,7 +396,6 @@ else:
                                 st.rerun()
 
                         else:
-
                             st.button(
                                 "Completed ✓",
                                 key=f"done_{task['id']}",
@@ -476,5 +481,4 @@ else:
                             st.rerun()
 
         else:
-
             st.info("No tasks yet. Add your first task!")
