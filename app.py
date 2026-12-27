@@ -22,46 +22,26 @@ st.markdown("""
 /* Main Background */
 
 .stApp {
-    background-color: #4A1028;
+    background-color: #350819;
 }
 
-/* Center headings */
-
-.welcome-title {
-    text-align: center;
-    color: white;
-    font-size: 40px;
-    font-weight: bold;
-}
-
-.welcome-subtitle {
-    text-align: center;
-    color: #E8CFD8;
-    font-size: 22px;
-}
-
-.money-icon {
-    text-align: center;
-    font-size: 75px;
-}
-
-/* All Text */
+/* All Main Text */
 
 .stApp h1,
 .stApp h2,
 .stApp h3,
 .stApp p,
 .stApp label {
-    color: white;
+    color: white !important;
 }
 
 /* Input Fields */
 
 .stNumberInput input {
     background-color: white !important;
-    color: #4A1028 !important;
+    color: #350819 !important;
     border-radius: 10px;
-    border: 2px solid #D9B4C1;
+    border: 2px solid #D9A1B4;
 }
 
 /* Input Labels */
@@ -74,9 +54,9 @@ st.markdown("""
 /* Buttons */
 
 .stButton > button {
-    background-color: #853653;
+    background-color: #873653;
     color: white !important;
-    border: 2px solid #D9B4C1;
+    border: 2px solid #E6BDCC;
     border-radius: 12px;
     padding: 12px;
     font-weight: bold;
@@ -84,46 +64,67 @@ st.markdown("""
 }
 
 .stButton > button:hover {
-    background-color: #A34B6B;
+    background-color: #A64D70;
     color: white !important;
 }
 
-/* Metrics */
+/* Financial Result Cards */
 
 [data-testid="stMetric"] {
-    background-color: #702640;
-    padding: 18px;
+    background-color: #65213B !important;
+    padding: 20px;
     border-radius: 12px;
-    border: 1px solid #D9B4C1;
+    border: 1px solid #D9A1B4;
 }
 
 [data-testid="stMetricLabel"],
-[data-testid="stMetricValue"] {
+[data-testid="stMetricValue"],
+[data-testid="stMetricDelta"] {
+    color: white !important;
+}
+
+/* Success and Info Boxes */
+
+[data-testid="stAlert"] {
+    background-color: #65213B !important;
+    border: 1px solid #D9A1B4 !important;
+    border-radius: 12px;
+}
+
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span {
     color: white !important;
 }
 
 /* Sidebar */
 
 [data-testid="stSidebar"] {
-    background-color: #310B1B;
+    background-color: #280514;
 }
 
 /* Divider */
 
 hr {
-    border-color: #D9B4C1;
+    border-color: #B87590;
 }
 
 /* Progress Bar */
 
 .stProgress > div > div > div {
-    background-color: #D98AA6;
+    background-color: #E5A0B9;
 }
 
 /* Dataframe */
 
 [data-testid="stDataFrame"] {
-    background-color: white;
+    border: 1px solid #D9A1B4;
+    border-radius: 10px;
+}
+
+/* Number Input Buttons */
+
+.stNumberInput button {
+    color: white !important;
 }
 
 </style>
@@ -170,40 +171,34 @@ if not st.session_state.started:
     st.write("")
     st.write("")
 
-    # Welcome Title
-
     st.markdown("""
-    <h1 class="welcome-title">
+    <h1 style="
+        text-align:center;
+        color:white;
+        font-size:40px;
+    ">
         Welcome to Smart Money
     </h1>
-    """, unsafe_allow_html=True)
 
-    # Subtitle
-
-    st.markdown("""
-    <p class="welcome-subtitle">
-        Your Financial Assistant
-    </p>
-    """, unsafe_allow_html=True)
-
-    st.write("")
-    st.write("")
-
-    # Money Emoji in Center
-
-    st.markdown("""
-    <div class="money-icon">
-        💰
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.write("")
-    st.write("")
-
-    st.markdown("""
     <p style="
         text-align:center;
-        color:#E8CFD8;
+        color:#E6BDCC;
+        font-size:22px;
+    ">
+        Your Financial Assistant
+    </p>
+
+    <div style="
+        text-align:center;
+        font-size:75px;
+        padding:20px;
+    ">
+        💰
+    </div>
+
+    <p style="
+        text-align:center;
+        color:white;
         font-size:16px;
     ">
         Manage your money, track your expenses,
@@ -213,8 +208,6 @@ if not st.session_state.started:
 
     st.write("")
     st.write("")
-
-    # Center Get Started Button
 
     col1, col2, col3 = st.columns([1, 2, 1])
 
@@ -407,7 +400,7 @@ else:
             )
 
             # =================================
-            # FINANCIAL ANALYSIS
+            # FINANCIAL MESSAGES
             # =================================
 
             if remaining < 0:
@@ -485,32 +478,71 @@ else:
 
                 col1, col2 = st.columns(2)
 
+                # =================================
                 # PIE CHART
+                # =================================
 
                 with col1:
 
                     st.subheader("Expenses by Category")
 
+                    colors = [
+                        "#F4A6C1",
+                        "#E7C66B",
+                        "#83C9D4",
+                        "#A9D18E",
+                        "#B9A1E8",
+                        "#F18F6B",
+                        "#7FA8E8",
+                        "#E9E9E9"
+                    ]
+
                     fig = px.pie(
                         df,
                         names="Category",
                         values="Amount",
-                        hole=0.45,
-                        color_discrete_sequence=[
-                            "#310B1B",
-                            "#702640",
-                            "#853653",
-                            "#A34B6B",
-                            "#C77B94",
-                            "#D9A6B8",
-                            "#E8CFD8",
-                            "#9D526D"
-                        ]
+                        hole=0.40,
+                        color_discrete_sequence=colors
+                    )
+
+                    fig.update_traces(
+                        textposition="inside",
+                        textinfo="label+percent",
+                        textfont=dict(
+                            color="white",
+                            size=12
+                        ),
+                        marker=dict(
+                            line=dict(
+                                color="#350819",
+                                width=2
+                            )
+                        ),
+                        hovertemplate=(
+                            "<b>%{label}</b><br>"
+                            "Amount: %{value:.2f} JD<br>"
+                            "Percentage: %{percent}"
+                            "<extra></extra>"
+                        )
                     )
 
                     fig.update_layout(
-                        paper_bgcolor="#4A1028",
-                        font_color="white"
+                        paper_bgcolor="#350819",
+                        plot_bgcolor="#350819",
+                        font=dict(
+                            color="white",
+                            size=12
+                        ),
+                        showlegend=True,
+                        legend=dict(
+                            font=dict(color="white")
+                        ),
+                        margin=dict(
+                            l=10,
+                            r=10,
+                            t=30,
+                            b=10
+                        )
                     )
 
                     st.plotly_chart(
@@ -518,7 +550,9 @@ else:
                         use_container_width=True
                     )
 
+                # =================================
                 # BAR CHART
+                # =================================
 
                 with col2:
 
@@ -529,23 +563,50 @@ else:
                         x="Category",
                         y="Amount",
                         color="Category",
-                        color_discrete_sequence=[
-                            "#310B1B",
-                            "#702640",
-                            "#853653",
-                            "#A34B6B",
-                            "#C77B94",
-                            "#D9A6B8",
-                            "#E8CFD8",
-                            "#9D526D"
-                        ]
+                        color_discrete_sequence=colors,
+                        text="Amount"
+                    )
+
+                    fig2.update_traces(
+                        texttemplate="%{text:.2f}",
+                        textposition="outside",
+                        textfont=dict(
+                            color="white",
+                            size=12
+                        ),
+                        marker_line_color="#FFFFFF",
+                        marker_line_width=1
                     )
 
                     fig2.update_layout(
-                        paper_bgcolor="#4A1028",
-                        plot_bgcolor="#4A1028",
-                        font_color="white",
-                        showlegend=False
+                        paper_bgcolor="#350819",
+                        plot_bgcolor="#350819",
+                        font=dict(
+                            color="white",
+                            size=12
+                        ),
+                        showlegend=False,
+                        xaxis=dict(
+                            title="Expense Category",
+                            tickfont=dict(
+                                color="white",
+                                size=10
+                            ),
+                            title_font=dict(color="white"),
+                            gridcolor="#78445A"
+                        ),
+                        yaxis=dict(
+                            title="Amount (JD)",
+                            tickfont=dict(color="white"),
+                            title_font=dict(color="white"),
+                            gridcolor="#78445A"
+                        ),
+                        margin=dict(
+                            l=10,
+                            r=10,
+                            t=30,
+                            b=50
+                        )
                     )
 
                     st.plotly_chart(
@@ -580,7 +641,7 @@ else:
             st.markdown("""
             <p style="
                 text-align:center;
-                color:#E8CFD8;
+                color:#E6BDCC;
                 font-size:16px;
             ">
                 Manage Your Money, Build Your Future.
