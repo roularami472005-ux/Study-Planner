@@ -19,20 +19,39 @@ st.set_page_config(
 st.markdown("""
 <style>
 
-/* Background */
+/* Main Background */
 
 .stApp {
     background-color: #4A1028;
 }
 
-/* Main Text */
+/* Center headings */
+
+.welcome-title {
+    text-align: center;
+    color: white;
+    font-size: 40px;
+    font-weight: bold;
+}
+
+.welcome-subtitle {
+    text-align: center;
+    color: #E8CFD8;
+    font-size: 22px;
+}
+
+.money-icon {
+    text-align: center;
+    font-size: 75px;
+}
+
+/* All Text */
 
 .stApp h1,
 .stApp h2,
 .stApp h3,
 .stApp p,
-.stApp label,
-.stApp span {
+.stApp label {
     color: white;
 }
 
@@ -62,7 +81,6 @@ st.markdown("""
     padding: 12px;
     font-weight: bold;
     width: 100%;
-    transition: 0.3s;
 }
 
 .stButton > button:hover {
@@ -100,6 +118,12 @@ hr {
 
 .stProgress > div > div > div {
     background-color: #D98AA6;
+}
+
+/* Dataframe */
+
+[data-testid="stDataFrame"] {
+    background-color: white;
 }
 
 </style>
@@ -142,49 +166,53 @@ if "started" not in st.session_state:
 
 if not st.session_state.started:
 
+    st.write("")
+    st.write("")
+    st.write("")
+
+    # Welcome Title
+
     st.markdown("""
-    <div style="
-        text-align:center;
-        padding-top:100px;
-        padding-bottom:35px;
-    ">
+    <h1 class="welcome-title">
+        Welcome to Smart Money
+    </h1>
+    """, unsafe_allow_html=True)
 
-        <div style="
-            font-size:85px;
-            text-align:center;
-            margin-bottom:25px;
-        ">
-            💰
-        </div>
+    # Subtitle
 
-        <h1 style="
-            color:white;
-            font-size:42px;
-            text-align:center;
-        ">
-            Welcome to Smart Money
-        </h1>
+    st.markdown("""
+    <p class="welcome-subtitle">
+        Your Financial Assistant
+    </p>
+    """, unsafe_allow_html=True)
 
-        <p style="
-            color:#E8CFD8;
-            font-size:20px;
-            text-align:center;
-        ">
-            Your Personal Financial Assistant
-        </p>
+    st.write("")
+    st.write("")
 
-        <p style="
-            color:#E8CFD8;
-            font-size:16px;
-            text-align:center;
-            line-height:1.8;
-        ">
-            Manage your money, track your expenses,
-            and achieve your savings goals.
-        </p>
+    # Money Emoji in Center
 
+    st.markdown("""
+    <div class="money-icon">
+        💰
     </div>
     """, unsafe_allow_html=True)
+
+    st.write("")
+    st.write("")
+
+    st.markdown("""
+    <p style="
+        text-align:center;
+        color:#E8CFD8;
+        font-size:16px;
+    ">
+        Manage your money, track your expenses,
+        and achieve your savings goals.
+    </p>
+    """, unsafe_allow_html=True)
+
+    st.write("")
+    st.write("")
 
     # Center Get Started Button
 
@@ -192,7 +220,10 @@ if not st.session_state.started:
 
     with col2:
 
-        if st.button("GET STARTED"):
+        if st.button(
+            "💰 GET STARTED",
+            use_container_width=True
+        ):
 
             st.session_state.started = True
 
@@ -409,7 +440,7 @@ else:
                     )
 
             # =================================
-            # SAVINGS GOAL
+            # SAVINGS GOAL ANALYSIS
             # =================================
 
             st.subheader("Savings Goal Analysis")
@@ -547,16 +578,13 @@ else:
             # =================================
 
             st.markdown("""
-            <div style="text-align:center;">
-
-                <p style="
-                    color:#E8CFD8;
-                    font-size:16px;
-                ">
-                    Manage Your Money, Build Your Future.
-                </p>
-
-            </div>
+            <p style="
+                text-align:center;
+                color:#E8CFD8;
+                font-size:16px;
+            ">
+                Manage Your Money, Build Your Future.
+            </p>
             """, unsafe_allow_html=True)
 
     # =================================
