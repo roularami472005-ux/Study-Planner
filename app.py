@@ -24,7 +24,7 @@ with st.form("task_form"):
         "Is this task important?",
         ["Yes", "No"]
     )
-  urgency = st.selectbox(
+    urgency = st.selectbox(
         "Is this task urgent?",
         ["Yes", "No"]
     )
