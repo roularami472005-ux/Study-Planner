@@ -364,26 +364,55 @@ else:
                 "Low": 2
             }
 
-            # Sort by completion, priority, and due date
-            sorted_tasks = sorted(
-                tasks,
+            # Separate pending and completed tasks
+            pending_list = [
+                task for task in tasks
+                if not task["completed"]
+            ]
+
+            completed_list = [
+                task for task in tasks
+                if task["completed"]
+            ]
+
+            # Sort pending tasks by priority and due date
+            sorted_pending = sorted(
+                pending_list,
                 key=lambda task: (
-                    task["completed"],
                     priority_order[task["priority"]],
                     task["due_date"]
                 )
             )
 
+            # Completed tasks appear after pending tasks
+            sorted_tasks = sorted_pending + completed_list
+
+            # Assign dynamic actions
+            for index, task in enumerate(sorted_pending):
+
+                if index == 0:
+                    task["action"] = "Do First"
+
+                elif index == 1:
+                    task["action"] = "Do Next"
+
+                else:
+                    task["action"] = "Do Later"
+
+            # Completed tasks get a completed label
+            for task in completed_list:
+                task["action"] = "Completed"
+
             # Table headings
             header = st.columns(
-                [1.1, 1.2, 1.1, 0.8, 0.9, 0.8]
+                [1.1, 1.2, 1.1, 0.9, 0.9, 0.8]
             )
 
             headings = [
                 "Subject",
                 "Task",
                 "Due Date",
-                "Priority",
+                "Action",
                 "Complete",
                 "Delete"
             ]
@@ -399,7 +428,7 @@ else:
             for task in sorted_tasks:
 
                 row = st.columns(
-                    [1.1, 1.2, 1.1, 0.8, 0.9, 0.8]
+                    [1.1, 1.2, 1.1, 0.9, 0.9, 0.8]
                 )
 
                 row[0].write(task["subject"])
@@ -410,7 +439,7 @@ else:
                     task["due_date"].strftime("%d/%m/%Y")
                 )
 
-                row[3].write(task["priority"])
+                row[3].write(task["action"])
 
                 # Complete action
                 with row[4]:
