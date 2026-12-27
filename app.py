@@ -364,6 +364,7 @@ else:
                 "Low": 2
             }
 
+            # Sort by completion, priority, and due date
             sorted_tasks = sorted(
                 tasks,
                 key=lambda task: (
