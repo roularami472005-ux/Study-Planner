@@ -136,17 +136,6 @@ h1, h2, h3, h4, p, label {
     border-radius: 10px;
 }
 
-/* No tasks message */
-[data-testid="stAlert"] {
-    background-color: #102747 !important;
-    border: 1px solid #315477 !important;
-    border-radius: 10px !important;
-}
-
-[data-testid="stAlert"] p {
-    color: white !important;
-}
-
 /* Dividers */
 hr {
     border-color: #315477;
@@ -503,9 +492,19 @@ else:
 
         else:
 
-            st.info(
-                "No tasks yet. Add your first task!"
-            )
+            st.markdown("""
+            <div style="
+                background-color: #102747;
+                color: #FFFFFF;
+                padding: 15px;
+                border-radius: 10px;
+                border: 1px solid #315477;
+                width: 100%;
+                font-size: 16px;
+            ">
+                No tasks yet. Add your first task!
+            </div>
+            """, unsafe_allow_html=True)
 
 
 # ==========================================
