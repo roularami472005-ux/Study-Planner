@@ -324,16 +324,25 @@ else:
 
             if add_button:
 
-                if not subject.strip() or not task_name.strip():
+                if due_date < date.today():
+
+                    st.markdown("""
+                    <div style="
+                        background-color: #102747;
+                        color: #FF4B4B;
+                        padding: 15px;
+                        border-radius: 10px;
+                        border: 1px solid #FF4B4B;
+                        font-weight: bold;
+                    ">
+                        Please enter a valid date.
+                    </div>
+                    """, unsafe_allow_html=True)
+
+                elif not subject.strip() or not task_name.strip():
 
                     st.warning(
                         "Please enter the subject and task name."
-                    )
-
-                elif due_date < date.today():
-
-                    st.error(
-                        "Invalid date! Please enter today or a future date."
                     )
 
                 else:
