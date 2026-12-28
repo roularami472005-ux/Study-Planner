@@ -326,9 +326,20 @@ else:
 
                 if subject.strip() and task_name.strip():
 
+                    # Reuse the existing subject name
+                    existing_subject = next(
+                        (
+                            task["subject"]
+                            for task in st.session_state.tasks
+                            if task["subject"].strip().lower()
+                            == subject.strip().lower()
+                        ),
+                        subject.strip()
+                    )
+
                     new_task = {
                         "id": str(uuid.uuid4()),
-                        "subject": subject.strip(),
+                        "subject": existing_subject,
                         "task": task_name.strip(),
                         "due_date": due_date,
                         "priority": get_priority(
@@ -403,77 +414,92 @@ else:
             for task in completed_list:
                 task["action"] = "Completed"
 
-            # Table headings
-            header = st.columns(
-                [1.1, 1.2, 1.1, 0.9, 0.9, 0.8]
-            )
+            # Group tasks by subject
+            grouped_tasks = {}
 
-            headings = [
-                "Subject",
-                "Task",
-                "Due Date",
-                "Action",
-                "Complete",
-                "Delete"
-            ]
-
-            for column, heading in zip(header, headings):
-                column.markdown(
-                    f"**{heading}**"
-                )
-
-            st.divider()
-
-            # Individual task rows
             for task in sorted_tasks:
 
-                row = st.columns(
-                    [1.1, 1.2, 1.1, 0.9, 0.9, 0.8]
+                subject_key = task["subject"].strip().lower()
+
+                if subject_key not in grouped_tasks:
+                    grouped_tasks[subject_key] = {
+                        "subject": task["subject"],
+                        "tasks": []
+                    }
+
+                grouped_tasks[subject_key]["tasks"].append(task)
+
+            # Display each subject only once
+            for group in grouped_tasks.values():
+
+                st.markdown(f"### 📘 {group['subject']}")
+
+                # Table headings
+                header = st.columns(
+                    [1.2, 1.1, 0.9, 0.9, 0.8]
                 )
 
-                row[0].write(task["subject"])
+                headings = [
+                    "Task",
+                    "Due Date",
+                    "Action",
+                    "Complete",
+                    "Delete"
+                ]
 
-                row[1].write(task["task"])
-
-                row[2].write(
-                    task["due_date"].strftime("%d/%m/%Y")
-                )
-
-                row[3].write(task["action"])
-
-                # Complete action
-                with row[4]:
-
-                    if not task["completed"]:
-
-                        if st.button(
-                            "Complete",
-                            key=f"complete_{task['id']}"
-                        ):
-
-                            task["completed"] = True
-                            st.rerun()
-
-                    else:
-
-                        st.markdown("✅ Done")
-
-                # Delete action
-                with row[5]:
-
-                    if st.button(
-                        "Delete",
-                        key=f"delete_{task['id']}"
-                    ):
-
-                        st.session_state.tasks = [
-                            item for item in st.session_state.tasks
-                            if item["id"] != task["id"]
-                        ]
-
-                        st.rerun()
+                for column, heading in zip(header, headings):
+                    column.markdown(f"**{heading}**")
 
                 st.divider()
+
+                # Display tasks under the subject
+                for task in group["tasks"]:
+
+                    row = st.columns(
+                        [1.2, 1.1, 0.9, 0.9, 0.8]
+                    )
+
+                    row[0].write(task["task"])
+
+                    row[1].write(
+                        task["due_date"].strftime("%d/%m/%Y")
+                    )
+
+                    row[2].write(task["action"])
+
+                    # Complete action
+                    with row[3]:
+
+                        if not task["completed"]:
+
+                            if st.button(
+                                "Complete",
+                                key=f"complete_{task['id']}"
+                            ):
+
+                                task["completed"] = True
+                                st.rerun()
+
+                        else:
+
+                            st.markdown("✅ Done")
+
+                    # Delete action
+                    with row[4]:
+
+                        if st.button(
+                            "Delete",
+                            key=f"delete_{task['id']}"
+                        ):
+
+                            st.session_state.tasks = [
+                                item for item in st.session_state.tasks
+                                if item["id"] != task["id"]
+                            ]
+
+                            st.rerun()
+
+                    st.divider()
 
         else:
 
