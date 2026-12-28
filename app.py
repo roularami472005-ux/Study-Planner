@@ -136,6 +136,17 @@ h1, h2, h3, h4, p, label {
     border-radius: 10px;
 }
 
+/* No tasks message */
+[data-testid="stAlert"] {
+    background-color: #102747 !important;
+    border: 1px solid #315477 !important;
+    border-radius: 10px !important;
+}
+
+[data-testid="stAlert"] p {
+    color: white !important;
+}
+
 /* Dividers */
 hr {
     border-color: #315477;
